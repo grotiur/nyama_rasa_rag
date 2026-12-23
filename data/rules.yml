@@ -1,0 +1,42 @@
+version: "3.1"
+
+rules:
+  - rule: Salutation
+    steps:
+      - intent: greet
+      - action: action_set_language
+      - action: utter_greet
+
+  - rule: Au revoir
+    steps:
+      - intent: goodbye
+      - action: action_set_language
+      - action: utter_goodbye
+
+  - rule: Remerciement
+    steps:
+      - intent: thanks
+      - action: action_set_language
+      - action: utter_thanks
+
+  - rule: Identité
+    steps:
+      - intent: bot_challenge
+      - action: action_set_language
+      - action: utter_iamabot
+
+  - rule: Contact
+    steps:
+      - intent: contact_support
+      - action: action_set_language
+      - action: utter_contact
+
+  - rule: Questions produit via RAG
+    steps:
+      - intent: ask_nyama
+      - action: action_rag_answer
+
+  - rule: Fallback vers RAG
+    steps:
+      - intent: nlu_fallback
+      - action: action_rag_answer

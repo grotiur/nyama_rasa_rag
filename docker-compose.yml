@@ -1,0 +1,11 @@
+services:
+  rasa:
+    build: .
+    ports:
+      - "5005:5005"
+      - "5055:5055"
+    env_file:
+      - .env
+    volumes:
+      - ./knowledge:/app/knowledge
+      - ./data/index:/app/data/index

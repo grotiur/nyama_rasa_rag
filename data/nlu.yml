@@ -1,0 +1,176 @@
+version: "3.1"
+
+nlu:
+  - intent: greet
+    examples: |
+      - bonjour
+      - salut
+      - hello
+      - bonsoir
+      - hey
+      - coucou
+      - hello nyama
+      - bonjour assistant
+      - hi
+      - good morning
+      - good evening
+
+  - intent: goodbye
+    examples: |
+      - au revoir
+      - bye
+      - à plus
+      - bonne journée
+      - ciao
+      - merci au revoir
+      - goodbye
+      - see you
+      - that's all thanks
+
+  - intent: thanks
+    examples: |
+      - merci
+      - merci beaucoup
+      - super merci
+      - c'est clair
+      - parfait
+      - thanks
+      - thank you
+      - thanks a lot
+      - great thanks
+
+  - intent: bot_challenge
+    examples: |
+      - tu es un bot ?
+      - es-tu un robot
+      - c'est un humain ?
+      - qui es-tu
+      - tu es l'assistant nyama ?
+      - are you a bot
+      - are you a human
+      - who are you
+      - are you the nyama assistant
+
+  - intent: contact_support
+    examples: |
+      - comment contacter le support
+      - numéro de téléphone
+      - email support
+      - whatsapp nyama
+      - je veux parler à un humain
+      - adresse de nyama
+      - où êtes-vous situés
+      - how can I contact support
+      - phone number
+      - support email
+      - I want to talk to a human
+      - where are you located
+      - nyama address
+
+  - intent: ask_nyama
+    examples: |
+      - qu'est-ce que Nyama
+      - c'est quoi nyama
+      - présente nyama
+      - à quoi sert Nyama
+      - nyama c'est pour qui
+      - quels métiers sont couverts
+      - est-ce que ça marche pour un restaurant
+      - et pour une quincaillerie
+      - agence de voyages
+      - pharmacie
+      - boulangerie
+      - quels modules
+      - catalogue
+      - caisse et commandes
+      - facturation
+      - paiements
+      - Mobile Money
+      - CamerPay
+      - stock et entrepôts
+      - fournisseurs
+      - comptabilité SYSCOHADA
+      - chatbot whatsapp
+      - réservations
+      - comment créer un compte
+      - comment démarrer
+      - tarifs
+      - forfaits
+      - puis-je changer de forfait
+      - abonnement
+      - renouvellement
+      - la plateforme est-elle sécurisée
+      - notifications temps réel
+      - chatbot 24h/24
+      - comment réserver via WhatsApp
+      - menu digital
+      - commande en ligne
+      - statistiques
+      - équipe et rôles
+      - plusieurs points de vente
+      - démo
+      - comment s'inscrire à la newsletter
+      - se désabonner newsletter
+      - CGU
+      - Big Data Solution
+      - Yaoundé
+      - quels moyens de paiement
+      - factures d'abonnement
+      - POS
+      - point de vente
+      - explique les services Nyama
+      - gestion des stocks
+      - inventaire
+      - promotions
+      - campagnes
+      - réclamations
+      - horaires du support
+      - what is Nyama
+      - what is nyama
+      - tell me about nyama
+      - who is nyama for
+      - which industries are covered
+      - does it work for a restaurant
+      - hardware store
+      - travel agency
+      - pharmacy
+      - bakery
+      - which modules
+      - catalog
+      - till and orders
+      - invoicing
+      - payments
+      - stock and warehouses
+      - suppliers
+      - SYSCOHADA accounting
+      - whatsapp chatbot
+      - reservations
+      - how to create an account
+      - how to get started
+      - pricing
+      - plans
+      - can I change plan
+      - subscription
+      - renewal
+      - is the platform secure
+      - real-time notifications
+      - chatbot 24/7
+      - how to book via WhatsApp
+      - digital menu
+      - online ordering
+      - statistics
+      - team and roles
+      - several points of sale
+      - demo
+      - how to subscribe to the newsletter
+      - unsubscribe newsletter
+      - terms of use
+      - payment methods
+      - subscription invoices
+      - explain Nyama services
+      - inventory management
+      - inventory
+      - promotions
+      - campaigns
+      - complaints
+      - support hours

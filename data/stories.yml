@@ -1,0 +1,16 @@
+version: "3.1"
+
+stories:
+  - story: question puis merci
+    steps:
+      - intent: greet
+      - action: action_set_language
+      - action: utter_greet
+      - intent: ask_nyama
+      - action: action_rag_answer
+      - intent: thanks
+      - action: action_set_language
+      - action: utter_thanks
+      - intent: goodbye
+      - action: action_set_language
+      - action: utter_goodbye

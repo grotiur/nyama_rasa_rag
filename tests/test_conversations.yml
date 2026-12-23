@@ -1,0 +1,26 @@
+version: "3.1"
+
+tests:
+  - conversation: greet_then_question_fr
+    steps:
+      - user: |
+          bonjour
+        intent: greet
+      - action: action_set_language
+      - action: utter_greet
+      - user: |
+          qu'est-ce que Nyama
+        intent: ask_nyama
+      - action: action_rag_answer
+
+  - conversation: greet_then_question_en
+    steps:
+      - user: |
+          hello
+        intent: greet
+      - action: action_set_language
+      - action: utter_greet
+      - user: |
+          what is Nyama
+        intent: ask_nyama
+      - action: action_rag_answer
