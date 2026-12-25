@@ -6,8 +6,7 @@ tests:
       - user: |
           bonjour
         intent: greet
-      - action: action_set_language
-      - action: utter_greet
+      - action: action_greet
       - user: |
           qu'est-ce que Nyama
         intent: ask_nyama
@@ -18,9 +17,26 @@ tests:
       - user: |
           hello
         intent: greet
-      - action: action_set_language
-      - action: utter_greet
+      - action: action_greet
       - user: |
           what is Nyama
+        intent: ask_nyama
+      - action: action_rag_answer
+
+  - conversation: greet_twice_same_session
+    steps:
+      - user: |
+          bonjour
+        intent: greet
+      - action: action_greet
+      - user: |
+          salut
+        intent: greet
+      - action: action_greet
+
+  - conversation: pricing_not_greet
+    steps:
+      - user: |
+          quels sont les tarifs
         intent: ask_nyama
       - action: action_rag_answer

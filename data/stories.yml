@@ -4,13 +4,26 @@ stories:
   - story: question puis merci
     steps:
       - intent: greet
-      - action: action_set_language
-      - action: utter_greet
+      - action: action_greet
       - intent: ask_nyama
       - action: action_rag_answer
       - intent: thanks
-      - action: action_set_language
-      - action: utter_thanks
+      - action: action_thanks
       - intent: goodbye
-      - action: action_set_language
-      - action: utter_goodbye
+      - action: action_goodbye
+
+  - story: relance après salutation
+    steps:
+      - intent: greet
+      - action: action_greet
+      - intent: greet
+      - action: action_greet
+      - intent: ask_nyama
+      - action: action_rag_answer
+
+  - story: hors sujet puis question
+    steps:
+      - intent: out_of_scope
+      - action: action_out_of_scope
+      - intent: ask_nyama
+      - action: action_rag_answer

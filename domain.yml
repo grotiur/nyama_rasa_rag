@@ -7,6 +7,7 @@ intents:
   - bot_challenge
   - contact_support
   - ask_nyama
+  - out_of_scope
   - nlu_fallback
 
 slots:
@@ -15,7 +16,34 @@ slots:
     values:
       - fr
       - en
-    influence_conversation: true
+    influence_conversation: false
+    mappings:
+      - type: custom
+  greeted:
+    type: bool
+    initial_value: false
+    influence_conversation: false
+    mappings:
+      - type: custom
+  said_goodbye:
+    type: bool
+    initial_value: false
+    influence_conversation: false
+    mappings:
+      - type: custom
+  last_social_intent:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: custom
+  last_user_question:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: custom
+  last_answer_key:
+    type: text
+    influence_conversation: false
     mappings:
       - type: custom
   rag_sources:
@@ -23,77 +51,42 @@ slots:
     influence_conversation: false
     mappings:
       - type: custom
+  user_industry:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: custom
+  has_account:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: custom
+  awaiting_profile:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: custom
+  asked_industry:
+    type: bool
+    initial_value: false
+    influence_conversation: false
+    mappings:
+      - type: custom
+  asked_account:
+    type: bool
+    initial_value: false
+    influence_conversation: false
+    mappings:
+      - type: custom
 
 actions:
-  - action_set_language
+  - action_greet
+  - action_goodbye
+  - action_thanks
+  - action_identity
+  - action_contact
+  - action_out_of_scope
   - action_rag_answer
-  - utter_greet
-  - utter_goodbye
-  - utter_thanks
-  - utter_iamabot
-  - utter_contact
-
-responses:
-  utter_greet:
-    - text: "Bonjour, je suis l'assistant Nyama. Posez-moi une question sur la plateforme, les métiers, les modules ou le support."
-      condition:
-        - type: slot
-          name: user_language
-          value: fr
-    - text: "Hello, I am the Nyama assistant. Ask me about the platform, industries, modules or support."
-      condition:
-        - type: slot
-          name: user_language
-          value: en
-    - text: "Bonjour, je suis l'assistant Nyama. Posez-moi une question sur la plateforme, les métiers, les modules ou le support."
-  utter_goodbye:
-    - text: "Au revoir. Pour toute suite, écrivez à support@nyama-app.com."
-      condition:
-        - type: slot
-          name: user_language
-          value: fr
-    - text: "Goodbye. For anything else, write to support@nyama-app.com."
-      condition:
-        - type: slot
-          name: user_language
-          value: en
-    - text: "Au revoir. Pour toute suite, écrivez à support@nyama-app.com."
-  utter_thanks:
-    - text: "Avec plaisir. Dites-moi si vous avez une autre question sur Nyama."
-      condition:
-        - type: slot
-          name: user_language
-          value: fr
-    - text: "Happy to help. Ask me anything else about Nyama."
-      condition:
-        - type: slot
-          name: user_language
-          value: en
-    - text: "Avec plaisir. Dites-moi si vous avez une autre question sur Nyama."
-  utter_iamabot:
-    - text: "Je suis l'assistant virtuel Nyama. Je m'appuie sur la documentation produit pour répondre."
-      condition:
-        - type: slot
-          name: user_language
-          value: fr
-    - text: "I am the Nyama virtual assistant. I answer from the product documentation."
-      condition:
-        - type: slot
-          name: user_language
-          value: en
-    - text: "Je suis l'assistant virtuel Nyama. Je m'appuie sur la documentation produit pour répondre."
-  utter_contact:
-    - text: "Support Nyama : support@nyama-app.com · WhatsApp +237 698 987 577 · https://nyama-app.com/contact"
-      condition:
-        - type: slot
-          name: user_language
-          value: fr
-    - text: "Nyama support: support@nyama-app.com · WhatsApp +237 698 987 577 · https://nyama-app.com/contact"
-      condition:
-        - type: slot
-          name: user_language
-          value: en
-    - text: "Support Nyama : support@nyama-app.com · WhatsApp +237 698 987 577 · https://nyama-app.com/contact"
 
 session_config:
   session_expiration_time: 60

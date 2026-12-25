@@ -9,5 +9,5 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY . .
 RUN python scripts/build_index.py && rasa train --quiet
 
-EXPOSE 5005 5055
+EXPOSE 5006 5056
 CMD ["sh", "scripts/start.sh"]

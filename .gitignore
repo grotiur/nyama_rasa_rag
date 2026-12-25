@@ -11,4 +11,5 @@ __pycache__/
 .pytest_cache/
 data/index/*.npy
 data/index/*.json
+data/index/version.txt
 !data/index/.gitkeep

@@ -14,6 +14,27 @@ nlu:
       - hi
       - good morning
       - good evening
+      - bonjour nyama
+      - salut nyama
+      - hey nyama
+      - bonjour à vous
+      - salut l'assistant
+      - hello there
+      - good afternoon
+      - hi nyama
+      - coucou nyama
+      - bonjour tout le monde
+      - slt
+      - bjr
+      - bsr
+      - cc
+      - wesh
+      - on dit quoi
+      - ça dit quoi
+      - how far
+      - slt chef
+      - bonjour patron
+      - salut frère
 
   - intent: goodbye
     examples: |
@@ -26,6 +47,23 @@ nlu:
       - goodbye
       - see you
       - that's all thanks
+      - à bientôt
+      - bonne soirée
+      - je m'en vais
+      - c'est tout merci
+      - bye bye
+      - see you later
+      - have a good day
+      - have a nice day
+      - talk later
+      - ok bye
+      - ok au revoir
+      - merci c'est tout
+      - nothing else thanks
+      - a+
+      - à toute
+      - on se capte
+      - bye chef
 
   - intent: thanks
     examples: |
@@ -38,6 +76,22 @@ nlu:
       - thank you
       - thanks a lot
       - great thanks
+      - merci bien
+      - je vous remercie
+      - c'est parfait merci
+      - ok merci
+      - d'accord merci
+      - thanks for the info
+      - thank you very much
+      - much appreciated
+      - parfait merci
+      - super, merci
+      - très bien merci
+      - mrc
+      - mci
+      - merci chef
+      - merci beaucoup mon frère
+      - c'est bon merci
 
   - intent: bot_challenge
     examples: |
@@ -50,6 +104,14 @@ nlu:
       - are you a human
       - who are you
       - are you the nyama assistant
+      - tu es un robot ?
+      - je parle à un humain ?
+      - tu es une ia ?
+      - are you an ai
+      - who am I talking to
+      - c'est quoi ton nom
+      - what is your name
+      - tu es réel ?
 
   - intent: contact_support
     examples: |
@@ -66,6 +128,17 @@ nlu:
       - I want to talk to a human
       - where are you located
       - nyama address
+      - horaires du support
+      - support hours
+      - quel est le numéro whatsapp
+      - comment joindre nyama
+      - contact nyama
+      - je cherche le support
+      - what is the whatsapp number
+      - how do I reach support
+      - support contact details
+      - où se trouve nyama
+      - adresse email du support
 
   - intent: ask_nyama
     examples: |
@@ -124,7 +197,6 @@ nlu:
       - promotions
       - campagnes
       - réclamations
-      - horaires du support
       - what is Nyama
       - what is nyama
       - tell me about nyama
@@ -173,4 +245,128 @@ nlu:
       - promotions
       - campaigns
       - complaints
-      - support hours
+      - bonjour, c'est quoi Nyama
+      - salut, quels sont les tarifs
+      - hello, what is Nyama
+      - hi, how much does it cost
+      - je voudrais connaître les tarifs
+      - combien coûte Nyama
+      - quel est le prix de l'abonnement
+      - est-ce que Nyama gère le stock
+      - Nyama fonctionne pour une pharmacie ?
+      - comment payer l'abonnement
+      - est-ce que je peux payer en Mobile Money
+      - comment fonctionne la caisse
+      - Nyama a-t-il un chatbot WhatsApp
+      - est-ce sécurisé pour mes données
+      - je veux une démo
+      - comment m'inscrire
+      - où voir les tarifs
+      - que se passe-t-il si l'abonnement expire
+      - peut-on gérer plusieurs boutiques
+      - qui édite Nyama
+      - Nyama est-il adapté à un restaurant
+      - comment réserver une table via WhatsApp
+      - y a-t-il des notifications en temps réel
+      - le chatbot est-il disponible la nuit
+      - comment changer de forfait
+      - quels rôles pour l'équipe
+      - la comptabilité est-elle SYSCOHADA
+      - how much does Nyama cost
+      - what are the prices
+      - does Nyama handle inventory
+      - can a pharmacy use Nyama
+      - how do I pay for the subscription
+      - can I pay with Mobile Money
+      - how does the till work
+      - does Nyama have a WhatsApp chatbot
+      - is my data secure
+      - I want a demo
+      - how do I sign up
+      - what happens if the subscription expires
+      - can I manage several shops
+      - who publishes Nyama
+      - is Nyama suitable for a restaurant
+      - how do I book a table via WhatsApp
+      - are there real-time notifications
+      - is the chatbot available at night
+      - how do I change plan
+      - what team roles exist
+      - is accounting SYSCOHADA
+      - et les tarifs
+      - et pour un restaurant
+      - and the pricing
+      - what about stock
+      - et le stock
+      - and for a pharmacy
+      - peux-tu m'en dire plus sur Nyama
+      - peux-tu m'en dire plus sur les modules
+      - tell me more about the modules
+      - j'ai une question sur l'abonnement
+      - I have a question about the subscription
+      - quels sont vos services
+      - quelles sont vos fonctionnalités
+      - que proposez-vous
+      - what services do you offer
+      - what features do you have
+      - j'ai un restaurant
+      - je gère une pharmacie
+      - I run a restaurant
+      - je n'ai pas encore de compte
+      - I already have an account
+      - pas encore
+      - slt quels sont les tarifs
+      - cb les tarif
+      - cb le prix pour un resto
+      - le prix c'est how
+      - c combien l'abo
+      - je veux ouvrir compte
+      - je go créer un compte
+      - y a moyen de payer avec momo
+      - je peux payer avec orange money
+      - vs faites quoi
+      - vous faites quoi
+      - nyama c koi
+      - wetin be nyama
+      - i wan demo
+      - je veux tester nyama
+      - faites moi voir
+      - ça marche pour mon resto
+      - j'ai une quincaille
+      - je gère une pharma
+      - vs gérez le stock
+      - le whatsapp du support
+      - je veux parler au support chef
+      - i wan know the price
+      - how much e cost for restaurant
+
+  - intent: out_of_scope
+    examples: |
+      - quel temps fait-il
+      - quelle heure est-il
+      - raconte une blague
+      - qui a gagné le match
+      - recette de cuisine
+      - capitale de la France
+      - what's the weather
+      - what time is it
+      - tell me a joke
+      - who won the match
+      - cooking recipe
+      - capital of France
+      - tu aimes le football
+      - do you like football
+      - chante une chanson
+      - sing a song
+      - parle-moi de politique
+      - talk about politics
+      - 2 + 2
+      - ouvre youtube
+
+  - regex: greet_only
+    examples: |
+      - ^\s*(bonjour|salut|hello|hi|hey|coucou|bonsoir|good morning|good evening)[\s!.,]*$
+
+  - regex: goodbye_only
+    examples: |
+      - ^\s*(au revoir|bye|goodbye|ciao|à plus|see you)[\s!.,]*$

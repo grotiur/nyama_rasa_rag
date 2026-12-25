@@ -4,32 +4,32 @@ rules:
   - rule: Salutation
     steps:
       - intent: greet
-      - action: action_set_language
-      - action: utter_greet
+      - action: action_greet
 
   - rule: Au revoir
     steps:
       - intent: goodbye
-      - action: action_set_language
-      - action: utter_goodbye
+      - action: action_goodbye
 
   - rule: Remerciement
     steps:
       - intent: thanks
-      - action: action_set_language
-      - action: utter_thanks
+      - action: action_thanks
 
   - rule: Identité
     steps:
       - intent: bot_challenge
-      - action: action_set_language
-      - action: utter_iamabot
+      - action: action_identity
 
   - rule: Contact
     steps:
       - intent: contact_support
-      - action: action_set_language
-      - action: utter_contact
+      - action: action_contact
+
+  - rule: Hors sujet
+    steps:
+      - intent: out_of_scope
+      - action: action_out_of_scope
 
   - rule: Questions produit via RAG
     steps:

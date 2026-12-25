@@ -1,6 +1,7 @@
-rasa==3.6.21
-rasa-sdk==3.6.2
-sentence-transformers==3.3.1
+rasa==3.5.10
+rasa-sdk==3.5.1
+setuptools<81  # pkg_resources, requis par rasa 3.5
+sentence-transformers==3.2.1
 numpy>=1.24,<2.0
 requests>=2.31
 python-dotenv>=1.0
