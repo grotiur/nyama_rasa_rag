@@ -11,6 +11,8 @@ from rasa_sdk.events import SlotSet
 from .dialogue import (
     compose_reply,
     greet_messages,
+    how_are_you_message,
+    missing_payment_message,
     industry_retrieval_hint,
     insult_ack_message,
     insult_clarify_message,
@@ -25,12 +27,14 @@ from .rag.slang import normalize_user_text
 from .rag.query import (
     PRODUCT_HINT,
     blocked_reason,
+    is_how_are_you,
     is_insult_acknowledgement,
     is_insult_clarification,
     is_nonsense,
     is_pure_social,
     is_short_social,
     looks_like_product_question,
+    payment_case,
 )
 from .rag.retrieve import retrieve
 
@@ -251,6 +255,22 @@ def _pure_social_kind(text: str) -> str:
 
 def _maybe_pure_social(dispatcher: CollectingDispatcher, tracker: Tracker, language: str):
     text = _message_text(tracker)
+    raw = _raw_message(tracker)
+    if is_how_are_you(raw) or is_how_are_you(text):
+        profile = update_profile(text, _profile_from_tracker(tracker))
+        dispatcher.utter_message(text=how_are_you_message(language, raw or text))
+        return _profile_slots(profile, language) + [
+            SlotSet("last_social_intent", "how_are_you"),
+        ]
+    situation = payment_case(raw)
+    if situation is not None:
+        profile = update_profile(text, _profile_from_tracker(tracker))
+        dispatcher.utter_message(
+            text=missing_payment_message(language, raw or text, situation)
+        )
+        return _profile_slots(profile, language) + [
+            SlotSet("last_social_intent", "missing_payment"),
+        ]
     kind = _pure_social_kind(text)
     if not kind:
         return None

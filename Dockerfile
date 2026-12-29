@@ -7,6 +7,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
+RUN python -c "from pathlib import Path; p = Path('scripts/start.sh'); p.write_bytes(p.read_bytes().replace(b'\r\n', b'\n').replace(b'\r', b'\n'))"
 RUN python scripts/build_index.py && rasa train --quiet
 
 EXPOSE 5006 5056

@@ -1,5 +1,5 @@
 import re
-from typing import List, Optional
+from typing import Dict, List, Optional
 
 from .slang import normalize_user_text
 
@@ -41,6 +41,21 @@ PURE_GOODBYE = re.compile(
 PURE_THANKS = re.compile(
     r"^\s*(merci|merci beaucoup|merci bien|thanks|thank you|thanks a lot|"
     r"great thanks|super merci|ok merci|parfait)[\s!.,]*$",
+    re.IGNORECASE,
+)
+HOW_ARE_YOU = re.compile(
+    r"^\s*(?:(?:bonjour|salut|hello|hi|hey|coucou|bonsoir)\s+)?"
+    r"(?:"
+    r"(?:comment|cmt)\s+(?:vas[- ]?tu|tu vas|allez[- ]?vous|vous allez)"
+    r"(?:\s+(?:aujourd'hui|aujourdhui|today))?"
+    r"|"
+    r"how\s+(?:are|r)\s+(?:you|u|ya)(?:\s+doing)?"
+    r"(?:\s+today)?"
+    r"|"
+    r"how\s+are\s+today"
+    r")"
+    r"(?:\s+(?:adrielle|assistant|assistante|nyama))?"
+    r"[\s!?.]*$",
     re.IGNORECASE,
 )
 
@@ -367,11 +382,103 @@ def strip_greeting(text: str) -> str:
     return cleaned or (text or "").strip()
 
 
+PAYMENT_METHOD_PATTERNS = (
+    ("orange", re.compile(r"orange\s*money|compte orange", re.IGNORECASE)),
+    ("momo", re.compile(r"\bmomo\b|mtn\s*(?:money|momo)|mobile money mtn", re.IGNORECASE)),
+    ("mobile", re.compile(r"mobile money", re.IGNORECASE)),
+    ("card", re.compile(r"carte bancaire|bank card|\bcarte\b|\bcard\b", re.IGNORECASE)),
+    ("cash", re.compile(r"esp[eè]ces|\bcash\b|liquide", re.IGNORECASE)),
+)
+PAYMENT_ABSENCE = re.compile(
+    r"\b(ni|pas|aucun|aucune|sans|n['’]ai|n ai|don't|do not|no)\b",
+    re.IGNORECASE,
+)
+PAYMENT_PRESENCE = re.compile(
+    r"\b(j['’]ai|j ai|je dispose|i have|i've got|avec mon|avec ma)\b",
+    re.IGNORECASE,
+)
+PAYMENT_PERSONAL = re.compile(
+    r"\b(je|j['’]ai|j ai|mon|ma|mes|i|my)\b",
+    re.IGNORECASE,
+)
+DEMO_HINT = re.compile(r"\b(d[ée]mo|demo)\b", re.IGNORECASE)
+CLAUSE_SPLIT = re.compile(r"\b(?:mais|but|cependant|however|par contre)\b", re.IGNORECASE)
+ONLY_METHOD = re.compile(
+    r"\b(seulement|uniquement|only|je n['’]ai que|i only have)\b",
+    re.IGNORECASE,
+)
+
+
+def _methods_in(text: str) -> List[str]:
+    found = []
+    occupied = []
+    for name, pattern in PAYMENT_METHOD_PATTERNS:
+        for match in pattern.finditer(text or ""):
+            span = match.span()
+            if any(span[0] < end and span[1] > start for start, end in occupied):
+                continue
+            occupied.append(span)
+            if name not in found:
+                found.append(name)
+    return found
+
+
+def payment_case(text: str) -> Optional[Dict[str, List[str]]]:
+    raw = (text or "").strip()
+    if not raw or DEMO_HINT.search(raw) or not PAYMENT_PERSONAL.search(raw):
+        return None
+    absent: List[str] = []
+    present: List[str] = []
+    for clause in CLAUSE_SPLIT.split(raw):
+        methods = _methods_in(clause)
+        if not methods:
+            continue
+        if PAYMENT_ABSENCE.search(clause):
+            for method in methods:
+                if method not in absent:
+                    absent.append(method)
+        elif PAYMENT_PRESENCE.search(clause):
+            for method in methods:
+                if method not in present:
+                    present.append(method)
+    if present and ONLY_METHOD.search(raw):
+        universe = ["orange", "momo", "card", "cash"]
+        kept = set(present)
+        if "mobile" in kept:
+            kept.update({"orange", "momo"})
+        for method in universe:
+            if method not in kept and method not in absent:
+                absent.append(method)
+    if not absent and not present:
+        return None
+    return {"absent": absent, "present": present}
+
+
+def is_missing_payment_method(text: str) -> bool:
+    return payment_case(text) is not None
+
+
+def is_how_are_you(text: str) -> bool:
+    raw = (text or "").strip()
+    if not raw:
+        return False
+    if HOW_ARE_YOU.match(raw):
+        return True
+    normalized = normalize_user_text(raw) or raw
+    return bool(HOW_ARE_YOU.match(normalized))
+
+
 def looks_like_product_question(text: str) -> bool:
     raw = normalize_user_text(text) or (text or "").strip()
     if not raw:
         return False
-    if PURE_GREET.match(raw) or PURE_GOODBYE.match(raw) or PURE_THANKS.match(raw):
+    if (
+        PURE_GREET.match(raw)
+        or PURE_GOODBYE.match(raw)
+        or PURE_THANKS.match(raw)
+        or is_how_are_you(text)
+        or is_how_are_you(raw)
+    ):
         return False
     tokens = tokenize(raw)
     if "?" in raw and len(tokens) >= 3:
@@ -412,7 +519,7 @@ def is_nonsense(text: str) -> bool:
     raw = normalize_user_text(text) or (text or "").strip()
     if not raw:
         return True
-    if is_short_social(raw):
+    if is_short_social(raw) or is_how_are_you(text):
         return False
     if PRODUCT_HINT.search(raw) or detect_topic(raw):
         return False

@@ -1,0 +1,53 @@
+name: Deploy Node.js App to Remote Kubernetes
+
+on:
+  push:
+    branches:
+      - main 
+
+env:
+  NODE_APP_NAME: nyama-webchat
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v3
+
+      - name: Se connecter à Docker Hub
+        run: echo "${{ secrets.DOCKER_PASSWORD }}" | docker login -u "${{ secrets.DOCKER_USERNAME }}" --password-stdin
+
+      # - name: Injecter les clés JWT RS256 (si définies)
+      #   run: |
+      #     mkdir -p config/keys
+      #     if [ -n "${{ secrets.JWT_PRIVATE_KEY }}" ] && [ -n "${{ secrets.JWT_PUBLIC_KEY }}" ]; then
+      #       printf '%s\n' "${{ secrets.JWT_PRIVATE_KEY }}" > config/keys/jwt-private.pem
+      #       printf '%s\n' "${{ secrets.JWT_PUBLIC_KEY }}" > config/keys/jwt-public.pem
+      #     fi
+
+      - name: Construire et taguer l'image Docker
+        run: |
+          docker build -t ${{ secrets.DOCKER_USERNAME }}/${{ env.NODE_APP_NAME }}:${{ github.sha }} .
+          docker tag ${{ secrets.DOCKER_USERNAME }}/${{ env.NODE_APP_NAME }}:${{ github.sha }} ${{ secrets.DOCKER_USERNAME }}/${{ env.NODE_APP_NAME }}:latest
+
+      - name: Pousser l'image sur Docker Hub
+        run: |
+          docker push ${{ secrets.DOCKER_USERNAME }}/${{ env.NODE_APP_NAME }}:${{ github.sha }}
+          docker push ${{ secrets.DOCKER_USERNAME }}/${{ env.NODE_APP_NAME }}:latest
+      
+      # - name: Déployer sur le serveur distant via SSH
+      #   uses: appleboy/ssh-action@master
+      #   with:
+      #     host: ${{ secrets.SERVER_IP }}
+      #     username: ${{ secrets.SERVER_USER }}
+      #     key: ${{ secrets.SSH_PRIVATE_KEY }}
+      #     script: |
+      #       echo "apply deployment"
+      #       kubectl apply -f ~/kubernete_projet/nyama-core/deployment.yaml -n ${{ secrets.KUBE_NAMESPACE }}
+      #       echo "apply service"
+      #       kubectl apply -f ~/kubernete_projet/nyama-core/service.yaml -n ${{ secrets.KUBE_NAMESPACE }}
+      #       echo "Mise à jour du déploiement Kubernetes..."
+      #       kubectl set image deployment/${{ env.NODE_APP_NAME }} ${{env.NODE_APP_NAME}}=${{ secrets.DOCKER_USERNAME }}/${{ env.NODE_APP_NAME }}:${{ github.sha }} -n ${{ secrets.KUBE_NAMESPACE }}
+      #       kubectl rollout status deployment/${{ env.NODE_APP_NAME }} -n ${{ secrets.KUBE_NAMESPACE }}

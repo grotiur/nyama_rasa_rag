@@ -393,6 +393,212 @@ def insult_ack_message(language: str, seed: str = "") -> str:
     return _pick_variant(options, seed)
 
 
+HOW_ARE_YOU_REPLIES = {
+    "fr": [
+        "Je vais très bien, merci ! Tant que vous êtes satisfait de mes services, je suis en pleine forme.",
+        "Je vais bien, merci ! Et je reste en forme tant que vous êtes satisfait de mes services.",
+        "Je vais très bien, merci de demander ! Mon secret pour rester en forme : vous voir satisfait de mes services.",
+        "Je vais bien, merci. Tant que vous êtes content de mes services, tout va pour le mieux pour moi aussi.",
+        "Ça va très bien, merci ! Et ça continue tant que vous êtes satisfait de mes services.",
+        "Je vous remercie, je vais bien. Je reste en forme tant que vous êtes satisfait de mes services.",
+        "Très bien, merci ! Tant que vous êtes satisfait, je le suis aussi.",
+    ],
+    "en": [
+        "I am very well, thank you! As long as you are happy with my service, I am in great shape.",
+        "I am well, thank you! I stay in good shape as long as you are happy with my service.",
+        "I am very well, thank you for asking! My secret is seeing you happy with my service.",
+        "I am well, thank you. As long as you are happy with my service, all is well for me too.",
+        "I am doing very well, thank you! And it stays that way as long as you are happy with my service.",
+        "Thank you, I am well. I stay in good shape as long as you are happy with my service.",
+        "Very well, thank you! As long as you are happy, so am I.",
+    ],
+}
+
+
+MISSING_PAYMENT_REPLIES = {
+    "fr": [
+        "Merci pour votre intérêt pour Nyama. Pour cette préoccupation, veuillez vous rapprocher de notre agence la plus proche ou contacter notre équipe. Ils apporteront une solution à votre requête.",
+        "Merci de votre intérêt pour Nyama. Pour ce type de situation, je vous invite à vous rapprocher de notre agence la plus proche ou à contacter notre équipe : ils trouveront une solution adaptée à votre demande.",
+        "Merci pour votre intérêt pour Nyama. Pour votre préoccupation, veuillez contacter notre équipe ou vous rendre dans notre agence la plus proche ; une solution vous sera proposée.",
+        "Merci pour votre intérêt pour Nyama ! Pour votre situation, le mieux est de vous rapprocher de notre agence la plus proche ou de contacter notre équipe. Ils vous apporteront une solution adaptée.",
+        "Nous vous remercions de l'intérêt porté à Nyama. Pour cette préoccupation, nous vous invitons à vous adresser à notre agence la plus proche ou à notre équipe, qui saura répondre à votre demande.",
+    ],
+    "en": [
+        "Thank you for your interest in Nyama. For this concern, please contact the nearest agency or our team. They will provide a solution for your request.",
+        "Thank you for your interest in Nyama. For this situation, please contact the nearest agency or our team: they will find a solution suited to your request.",
+        "Thank you for your interest in Nyama. For your concern, please contact our team or visit the nearest agency; a solution will be offered.",
+        "Thank you for your interest in Nyama! For your situation, the best step is to contact the nearest agency or our team. They will provide a suitable solution.",
+        "We thank you for your interest in Nyama. For this concern, please contact the nearest agency or our team, who will be able to answer your request.",
+    ],
+}
+
+
+ORANGE_ONLY_ABSENT_REPLIES = {
+    "fr": [
+        "Oui, vous pouvez payer via Mobile Money, par carte bancaire ou en espèces en vous rapprochant de votre agence la plus proche.",
+        "Oui, vous avez plusieurs options : payer via Mobile Money, par carte bancaire, ou en espèces en vous rendant dans votre agence la plus proche.",
+        "Oui. Vous avez la possibilité de payer via Mobile Money, par carte bancaire ou en espèces auprès de votre agence la plus proche.",
+    ],
+    "en": [
+        "Yes, you can pay via Mobile Money, by bank card, or in cash by contacting your nearest agency.",
+        "Yes, you have several options: pay via Mobile Money, by bank card, or in cash by going to your nearest agency.",
+        "Yes. You can pay via Mobile Money, by bank card, or in cash at your nearest agency.",
+    ],
+}
+
+
+def _wallet_label(orange: bool, momo: bool, prefer_mobile: bool) -> Optional[str]:
+    if orange and momo:
+        return "mobile"
+    if orange and not momo:
+        return "mobile" if prefer_mobile else "orange"
+    if momo and not orange:
+        return "mobile" if prefer_mobile else "momo"
+    return None
+
+
+def _remaining_payment_methods(case: Dict[str, List[str]]) -> List[str]:
+    absent = set(case.get("absent") or [])
+    present = set(case.get("present") or [])
+    if "mobile" in absent:
+        absent.update({"orange", "momo"})
+
+    if present and not absent:
+        orange = "orange" in present
+        momo = "momo" in present
+        mobile = "mobile" in present or (orange and momo)
+        named: List[str] = []
+        wallet = _wallet_label(orange or mobile, momo or mobile, prefer_mobile=mobile or (orange and momo))
+        if wallet:
+            named.append(wallet)
+        if "card" in present:
+            named.append("card")
+        if "cash" in present:
+            named.append("cash")
+        return named
+
+    orange_ok = "orange" not in absent
+    momo_ok = "momo" not in absent
+    remaining: List[str] = []
+    # If only Orange Money is missing, the published alternative stays "Mobile Money".
+    prefer_mobile = absent == {"orange"} or (orange_ok and momo_ok)
+    wallet = _wallet_label(orange_ok, momo_ok, prefer_mobile=prefer_mobile or (orange_ok and momo_ok))
+    if "orange" in absent and momo_ok:
+        wallet = "mobile"
+    if wallet:
+        remaining.append(wallet)
+    if "card" not in absent:
+        remaining.append("card")
+    if "cash" not in absent:
+        remaining.append("cash")
+    return remaining
+
+
+def _payment_label(method: str, language: str) -> str:
+    labels = {
+        "fr": {
+            "mobile": "Mobile Money",
+            "orange": "Orange Money",
+            "momo": "MOMO",
+            "card": "carte bancaire",
+            "cash": "espèces auprès de votre agence la plus proche",
+        },
+        "en": {
+            "mobile": "Mobile Money",
+            "orange": "Orange Money",
+            "momo": "MOMO",
+            "card": "bank card",
+            "cash": "cash at your nearest agency",
+        },
+    }
+    return labels[language][method]
+
+
+def _join_payment_labels(methods: List[str], language: str) -> str:
+    labels = [_payment_label(method, language) for method in methods]
+    if not labels:
+        return ""
+    if len(labels) == 1:
+        return labels[0]
+    linker = " ou " if language == "fr" else " or "
+    if len(labels) == 2:
+        return linker.join(labels)
+    comma = ", " if language == "fr" else ", "
+    return comma.join(labels[:-1]) + linker + labels[-1]
+
+
+def missing_payment_message(language: str, seed: str = "", case: Optional[Dict[str, List[str]]] = None) -> str:
+    language = _lang(language)
+    case = case or {"absent": ["orange", "momo", "card"], "present": []}
+    absent = set(case.get("absent") or [])
+    present = set(case.get("present") or [])
+    digital_absent = {"orange", "momo", "card"} <= absent or (
+        "mobile" in absent and "card" in absent
+    )
+    if digital_absent and "cash" not in present:
+        return _pick_variant(MISSING_PAYMENT_REPLIES[language], seed)
+    if absent == {"orange"} and not present:
+        return _pick_variant(ORANGE_ONLY_ABSENT_REPLIES[language], seed)
+
+    remaining = _remaining_payment_methods(case)
+    if not remaining:
+        return _pick_variant(MISSING_PAYMENT_REPLIES[language], seed)
+    if remaining == ["cash"]:
+        if language == "en":
+            options = [
+                "Yes, you can pay in cash by contacting your nearest agency.",
+                "Yes. Cash payment is possible at your nearest agency.",
+                "Yes, you can pay in cash at your nearest agency.",
+            ]
+        else:
+            options = [
+                "Oui, vous pouvez payer en espèces en vous rapprochant de votre agence la plus proche.",
+                "Oui. Le paiement en espèces est possible auprès de votre agence la plus proche.",
+                "Oui, vous pouvez régler en espèces auprès de votre agence la plus proche.",
+            ]
+        return _pick_variant(options, seed)
+    joined = _join_payment_labels(remaining, language)
+    if present and not absent:
+        if language == "en":
+            options = [
+                f"Yes, you can pay with {joined}.",
+                f"Yes. {joined[0].upper() + joined[1:]} can be used to pay for Nyama.",
+                f"Yes, {joined} works for paying Nyama.",
+            ]
+        else:
+            if remaining == ["cash"]:
+                options = [
+                    "Oui, vous pouvez payer en espèces en vous rapprochant de votre agence la plus proche.",
+                    "Oui. Le paiement en espèces est possible auprès de votre agence la plus proche.",
+                    "Oui, vous pouvez régler en espèces auprès de votre agence la plus proche.",
+                ]
+            else:
+                options = [
+                    f"Oui, vous pouvez payer via {joined}.",
+                    f"Oui. Le paiement via {joined} est possible.",
+                    f"Oui, vous pouvez utiliser {joined}.",
+                ]
+        return _pick_variant(options, seed)
+    if language == "en":
+        options = [
+            f"Yes, you can pay with {joined}.",
+            f"Yes, you have several options: {joined}.",
+            f"Yes. You can use {joined}.",
+        ]
+    else:
+        options = [
+            f"Oui, vous pouvez payer via {joined}.",
+            f"Oui, vous avez plusieurs options : {joined}.",
+            f"Oui. Vous avez la possibilité de payer via {joined}.",
+        ]
+    return _pick_variant(options, seed)
+
+
+def how_are_you_message(language: str, seed: str = "") -> str:
+    language = _lang(language)
+    return _pick_variant(HOW_ARE_YOU_REPLIES[language], seed)
+
+
 def greet_messages(language: str, again: bool, profile: Dict[str, str]) -> List[str]:
     language = _lang(language)
     if again:
@@ -483,7 +689,7 @@ def social_message(key: str, language: str, profile: Dict[str, str]) -> List[str
             "en": "You're welcome.",
         },
         "identity": {
-            "fr": "Je suis l'assistant Nyama. Je m'appuie sur la documentation produit pour vous répondre clairement, en français ou en anglais.",
+            "fr": "Je suis Adrielle, votre assistante. Je m'appuie sur la documentation produit pour vous répondre clairement, en français ou en anglais.",
             "en": "I am the Nyama assistant. I answer from the product documentation, clearly, in French or English.",
         },
         "contact": {
